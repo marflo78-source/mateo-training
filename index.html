@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Strength & Agility · Mateo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0F1F3D; --blue:#1A4FC4; --green:#166534; --purple:#5B21B6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'DM Sans',sans-serif; background:#0F1F3D; color:#F8F7F4; min-height:100vh; }
+
+  .hero { background:linear-gradient(135deg,#0F1F3D 0%,#1A3A6B 50%,#0F1F3D 100%); padding:2.5rem 1.25rem 2rem; text-align:center; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:300px; height:300px; background:radial-gradient(circle,rgba(37,99,235,0.2) 0%,transparent 70%); pointer-events:none; }
+  .hero-tag { display:inline-block; background:rgba(37,99,235,0.2); border:1px solid rgba(37,99,235,0.4); color:#93C5FD; font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; padding:4px 14px; border-radius:20px; margin-bottom:14px; }
+  .hero h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.4rem,9vw,4rem); letter-spacing:0.04em; line-height:1.05; color:#F8F7F4; margin-bottom:8px; }
+  .hero h1 span { color:#3B82F6; }
+  .hero-sub { font-size:13px; color:#93C5FD; line-height:1.5; max-width:320px; margin:0 auto 1.5rem; }
+  .hero-stats { display:flex; justify-content:center; gap:1.5rem; }
+  .stat { text-align:center; }
+  .stat-num { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:#3B82F6; line-height:1; }
+  .stat-label { font-size:10px; color:#6B7280; text-transform:uppercase; letter-spacing:0.08em; margin-top:2px; }
+
+  .tabs-wrap { background:#0F1F3D; padding:1rem 1rem 0; position:sticky; top:0; z-index:50; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .tabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:1px; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex-shrink:0; padding:8px 16px; border-radius:20px 20px 0 0; border:none; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.15s; background:rgba(255,255,255,0.06); color:#9CA3AF; }
+  .tab.active { background:#1A4FC4; color:#fff; }
+
+  .content { padding:1.25rem; max-width:600px; margin:0 auto; }
+  .section { display:none; }
+  .section.active { display:block; }
+
+  .alert { background:rgba(37,99,235,0.15); border:1px solid rgba(37,99,235,0.3); border-radius:12px; padding:1rem; font-size:13px; color:#BFDBFE; line-height:1.6; margin-bottom:1.25rem; }
+  .alert strong { color:#93C5FD; }
+
+  .week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:1.25rem; }
+  .week-day { text-align:center; border-radius:10px; padding:10px 4px; }
+  .week-day .day-name { font-weight:600; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px; font-size:9px; }
+  .week-day .day-val { font-size:11px; font-weight:500; line-height:1.3; }
+  .day-active { background:#1A4FC4; color:#fff; }
+  .day-rest { background:rgba(255,255,255,0.06); color:#6B7280; }
+
+  .day-header { border-radius:14px; padding:1rem 1.25rem; margin-bottom:10px; display:flex; align-items:center; gap:14px; }
+  .day-letter { font-family:'Bebas Neue',sans-serif; font-size:2.5rem; line-height:1; flex-shrink:0; width:44px; text-align:center; }
+  .day-info h2 { font-size:15px; font-weight:700; margin-bottom:2px; }
+  .day-info p { font-size:12px; opacity:0.75; }
+  .bg-blue { background:linear-gradient(135deg,#1A4FC4,#2563EB); }
+  .bg-green { background:linear-gradient(135deg,#166534,#16A34A); }
+  .bg-purple { background:linear-gradient(135deg,#5B21B6,#7C3AED); }
+
+  .warmup { font-size:12px; color:#9CA3AF; font-style:italic; margin-bottom:12px; padding:8px 12px; background:rgba(255,255,255,0.04); border-radius:8px; border-left:2px solid #374151; }
+
+  .ex-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:14px; margin-bottom:10px; overflow:hidden; }
+  .ex-top { display:flex; align-items:center; gap:10px; padding:12px 14px; cursor:pointer; user-select:none; }
+  .ex-badge { font-size:10px; font-weight:700; padding:3px 10px; border-radius:20px; flex-shrink:0; letter-spacing:0.04em; }
+  .badge-bowflex { background:rgba(37,99,235,0.25); color:#93C5FD; border:1px solid rgba(37,99,235,0.3); }
+  .badge-band { background:rgba(22,163,74,0.25); color:#86EFAC; border:1px solid rgba(22,163,74,0.3); }
+  .badge-body { background:rgba(139,92,246,0.25); color:#C4B5FD; border:1px solid rgba(139,92,246,0.3); }
+  .ex-name { font-size:14px; font-weight:600; flex:1; color:#F8F7F4; }
+  .ex-sets { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; color:#3B82F6; flex-shrink:0; }
+  .ex-chevron { font-size:14px; color:#6B7280; transition:transform 0.2s; flex-shrink:0; }
+  .ex-card.open .ex-chevron { transform:rotate(180deg); }
+  .ex-body { display:none; padding:0 14px 14px; }
+  .ex-card.open .ex-body { display:block; }
+  .ex-desc { font-size:12px; color:#9CA3AF; line-height:1.6; margin-bottom:12px; }
+
+  .video-btn { display:flex; align-items:center; gap:10px; background:linear-gradient(135deg,#CC0000,#FF0000); border:none; border-radius:10px; padding:12px 16px; width:100%; cursor:pointer; text-decoration:none; color:#fff; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; transition:opacity 0.15s; }
+  .video-btn:hover { opacity:0.9; }
+  .video-btn:active { opacity:0.8; }
+  .yt-icon { font-size:20px; flex-shrink:0; }
+  .yt-text { text-align:left; }
+  .yt-text-title { font-size:13px; font-weight:700; margin-bottom:1px; }
+  .yt-text-sub { font-size:10px; opacity:0.8; }
+
+  .tip-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:1rem 1.1rem; margin-bottom:10px; }
+  .tip-title { font-size:13px; font-weight:700; color:#F8F7F4; margin-bottom:5px; display:flex; align-items:center; gap:8px; }
+  .tip-body { font-size:12px; color:#9CA3AF; line-height:1.6; }
+
+  .warn { background:rgba(146,64,14,0.2); border:1px solid rgba(146,64,14,0.4); border-radius:12px; padding:1rem 1.1rem; font-size:13px; color:#FDE68A; line-height:1.6; margin-top:1rem; }
+  .warn strong { color:#FCD34D; }
+  .footer { text-align:center; padding:2rem 1rem; font-size:11px; color:#374151; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">⚽ Personalized Training Program</div>
+  <h1>STRENGTH &<br>AGILITY<br><span>MATEO</span></h1>
+  <p class="hero-sub">Functional strength to win physical duels · Bowflex Dumbbells + Resistance Bands</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">days / week</div></div>
+    <div class="stat"><div class="stat-num">30</div><div class="stat-label">min / session</div></div>
+    <div class="stat"><div class="stat-num">15</div><div class="stat-label">exercises</div></div>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('schedule')">📅 Schedule</button>
+    <button class="tab" onclick="showTab('dayA')">💪 Day A</button>
+    <button class="tab" onclick="showTab('dayB')">🏋️ Day B</button>
+    <button class="tab" onclick="showTab('dayC')">⚡ Day C</button>
+    <button class="tab" onclick="showTab('tips')">💡 Tips</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- SCHEDULE -->
+  <div class="section active" id="tab-schedule">
+    <div class="alert"><strong>Goal:</strong> Not bulking up — functional strength for physical duels. Stability, explosiveness, and body confidence. Never train the day before a game.</div>
+    <div class="week-grid">
+      <div class="week-day day-active"><div class="day-name">MON</div><div class="day-val">DAY A</div></div>
+      <div class="week-day day-rest"><div class="day-name">TUE</div><div class="day-val">⚽</div></div>
+      <div class="week-day day-active"><div class="day-name">WED</div><div class="day-val">DAY B</div></div>
+      <div class="week-day day-rest"><div class="day-name">THU</div><div class="day-val">⚽</div></div>
+      <div class="week-day day-active"><div class="day-name">FRI</div><div class="day-val">DAY C</div></div>
+      <div class="week-day day-rest"><div class="day-name">SAT</div><div class="day-val">😴</div></div>
+      <div class="week-day day-rest"><div class="day-name">SUN</div><div class="day-val">😴</div></div>
+    </div>
+    <div class="day-header bg-blue" onclick="showTab('dayA')" style="cursor:pointer">
+      <div class="day-letter">A</div>
+      <div class="day-info"><h2>Lower Body — The base of every duel</h2><p>Legs, glutes, lateral stability · Tap to see exercises →</p></div>
+    </div>
+    <div class="day-header bg-green" onclick="showTab('dayB')" style="cursor:pointer">
+      <div class="day-letter">B</div>
+      <div class="day-info"><h2>Upper Body — Strength in the battle</h2><p>Chest, back, shoulders, core · Tap to see exercises →</p></div>
+    </div>
+    <div class="day-header bg-purple" onclick="showTab('dayC')" style="cursor:pointer">
+      <div class="day-letter">C</div>
+      <div class="day-info"><h2>Explosiveness & Agility</h2><p>First step speed, direction changes · Tap to see exercises →</p></div>
+    </div>
+  </div>
+
+  <!-- DAY A -->
+  <div class="section" id="tab-dayA">
+    <div class="day-header bg-blue">
+      <div class="day-letter">A</div>
+      <div class="day-info"><h2>Lower Body</h2><p>Whoever has the stronger base wins the physical duel</p></div>
+    </div>
+    <p class="warmup">🔥 Warm up 3 min: jog in place + hip circles + 10 bodyweight squats</p>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-bowflex">BOWFLEX</span><span class="ex-name">Dumbbell Squat</span><span class="ex-sets">3×12</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Light-to-moderate weight. Back straight, lower to 90°. Focus on control, not speed. Builds the base you need to hold your ground in a duel.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=YpYG-pTeaeA" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Dumbbell Squat Tutorial</div><div class="yt-text-sub">Opens YouTube · Bowflex Official</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-band">BAND</span><span class="ex-name">Monster Walk (Lateral Band Walk)</span><span class="ex-sets">3×10</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Band around ankles, semi-squat position, 10 steps each direction. Fires your glutes and lateral stability — key to not getting pushed off the ball.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=hE4UsbLMjC8" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Resistance Band Monster Walk</div><div class="yt-text-sub">Opens YouTube</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-bowflex">BOWFLEX</span><span class="ex-name">Walking Lunge with Dumbbells</span><span class="ex-sets">3×10</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Light dumbbell in each hand, 10 steps alternating legs. Builds single-leg strength — the same force you use when stepping into a duel.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=_DLIS8SySzs" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Walking Dumbbell Lunge (Proper Form)</div><div class="yt-text-sub">Opens YouTube · 2025</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-band">BAND</span><span class="ex-name">Glute Bridge with Band</span><span class="ex-sets">3×15</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Band above knees, lying on your back, push hips up and squeeze glutes at the top. Protects your knees and powers your first explosive step.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=bmfZEHD7IEI" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Glute Bridge with Resistance Band</div><div class="yt-text-sub">Opens YouTube · Floor, no bench</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-body">BODYWEIGHT</span><span class="ex-name">Front Plank (Core Hold)</span><span class="ex-sets">3×20s</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Straight body, tight core. Start with 20 seconds and add 5 seconds each week. Your core connects upper and lower body when you fight for the ball.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=pSHjTRCQxIw" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Perfect Plank Form</div><div class="yt-text-sub">Opens YouTube</div></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY B -->
+  <div class="section" id="tab-dayB">
+    <div class="day-header bg-green">
+      <div class="day-letter">B</div>
+      <div class="day-info"><h2>Upper Body</h2><p>Protecting the ball and holding position against pressure starts here</p></div>
+    </div>
+    <p class="warmup">🔥 Warm up 3 min: shoulder rotations + plank 15s + 10 easy push-ups</p>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-bowflex">BOWFLEX</span><span class="ex-name">Dumbbell Floor Press</span><span class="ex-sets">3×12</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Lying on the floor, moderate weight, controlled movement. Pushing strength to protect the ball and create space with your body.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=qHCI9rK7HqM" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Dumbbell Floor Press (No Bench)</div><div class="yt-text-sub">Opens YouTube · Floor only</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-bowflex">BOWFLEX</span><span class="ex-name">Dumbbell Bent-Over Row</span><span class="ex-sets">3×12</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Hinge forward at the hips, back flat, pull the dumbbell toward your hip with elbow close to your body. Same back muscles as a row — essential for holding position when a defender pushes from behind.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=knB5Q4FN4ck" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Bent-Over Row (No Bench Needed)</div><div class="yt-text-sub">Opens YouTube · Standing only</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-bowflex">BOWFLEX</span><span class="ex-name">Dumbbell Shoulder Press</span><span class="ex-sets">3×10</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Seated or standing, light weight, press overhead controlled. Strong shoulders give you presence and power in aerial duels.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=bmy7tIopNt4" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Standing Dumbbell Shoulder Press</div><div class="yt-text-sub">Opens YouTube · Standing, no bench</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-body">BODYWEIGHT</span><span class="ex-name">Dead Bug</span><span class="ex-sets">3×10</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Lying on your back, arms up, lower opposite arm and leg slowly while keeping your lower back pressed to the floor. Builds the deep core stability you need to shield the ball and stay balanced in contact situations.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=4XLEnwUr1d8" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Dead Bug Core Exercise</div><div class="yt-text-sub">Opens YouTube · No equipment</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-body">BODYWEIGHT</span><span class="ex-name">Push-Ups with Pause</span><span class="ex-sets">3×8</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Lower in 3 seconds, pause 1 second at the bottom, then push up explosively. The pause removes momentum and forces real muscle activation.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=IODxDxX7oi4" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Push-Up Proper Form</div><div class="yt-text-sub">Opens YouTube</div></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY C -->
+  <div class="section" id="tab-dayC">
+    <div class="day-header bg-purple">
+      <div class="day-letter">C</div>
+      <div class="day-info"><h2>Explosiveness & Agility</h2><p>Intensity on the field is reaction speed + the decision to commit fast</p></div>
+    </div>
+    <p class="warmup">🔥 Warm up 3 min: light jumps + jog + hip circles</p>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-body">BODYWEIGHT</span><span class="ex-name">Jump Squats</span><span class="ex-sets">4×8</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Drop into a squat, explode up as high as you can, land softly. Builds explosive leg power for first-step acceleration and winning duels.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=O9cq2hHpLkU" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Jump Squat Tutorial</div><div class="yt-text-sub">Opens YouTube</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-body">BODYWEIGHT</span><span class="ex-name">Broad Jumps (Horizontal Power)</span><span class="ex-sets">6×</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Jump forward as far as possible with both feet, land soft and balanced, reset, repeat. Trains the same explosive horizontal power as a resisted sprint — the exact force you use in your first step into a duel. No equipment needed.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=x9qlFXfQaZU" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: How to Do Broad Jumps</div><div class="yt-text-sub">Opens YouTube · No equipment</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-body">BODYWEIGHT</span><span class="ex-name">5-10-5 Direction Change Drill</span><span class="ex-sets">5 reps</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">5 yards right, 10 yards left, 5 yards right. Time yourself and try to beat your record each week. Lateral agility to react and beat defenders to the ball.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=a7XVOiF4dkQ" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: 5-10-5 Agility Drill</div><div class="yt-text-sub">Opens YouTube</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-bowflex">BOWFLEX</span><span class="ex-name">Romanian Deadlift (RDL)</span><span class="ex-sets">3×10</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Light weight, hip hinge, flat back throughout. Builds hamstrings and glutes — the muscles that power every sprint, stop, and change of direction.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=IJdUtnxAmNo" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Dumbbell Romanian Deadlift</div><div class="yt-text-sub">Opens YouTube</div></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card" onclick="toggleEx(this)">
+      <div class="ex-top"><span class="ex-badge badge-body">BODYWEIGHT</span><span class="ex-name">Controlled Burpees</span><span class="ex-sets">3×6</span><span class="ex-chevron">▼</span></div>
+      <div class="ex-body">
+        <p class="ex-desc">Don't rush — quality matters more than speed at first. Full-body conditioning and a mindset of total effort, just like pressing hard for 90 minutes.</p>
+        <a class="video-btn" href="https://www.youtube.com/watch?v=dZgVxmf6jkA" target="_blank">
+          <span class="yt-icon">▶</span>
+          <span class="yt-text"><div class="yt-text-title">Watch: Burpee Proper Form</div><div class="yt-text-sub">Opens YouTube</div></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="section" id="tab-tips">
+    <div class="tip-card">
+      <div class="tip-title"><span>⚖️</span> What weight to use on the Bowflex?</div>
+      <p class="tip-body">Start light — finish every rep with good form. If the last 2-3 reps feel hard but doable, the weight is right. Only go heavier when everything feels easy.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title"><span>⏱️</span> Rest between sets</div>
+      <p class="tip-body">60-90 seconds between sets. Keeps your heart rate active and intensity up. Use your phone timer.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title"><span>😴</span> Sleep is part of the program</div>
+      <p class="tip-body">8-9 hours of sleep. At 14, your body releases growth hormone while you sleep. Without enough sleep, training doesn't work as well — it's that simple.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title"><span>🍗</span> Simple protein — no supplements needed</div>
+      <p class="tip-body">Eggs, chicken, milk, beans after training is all you need. Your body is in natural growth mode. No protein powders needed at your age.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title"><span>📈</span> When will you see results?</div>
+      <p class="tip-body">In 3-4 weeks you'll start feeling more stable and confident in duels. The mental boost from feeling stronger comes way before visible muscle does.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title"><span>🗓️</span> The Relative Age Effect — This Is Important</div>
+      <p class="tip-body">You were born September 30th. Some players in your group have nearly a full year more physical development than you right now. That gap disappears by 16-17. Players born late who stick with it become the most technically skilled and intelligent — because they had to outthink bigger opponents. Time is on your side.</p>
+    </div>
+    <div class="warn">
+      <strong>Most important thing:</strong> Do this because YOU want to feel better on the field — not because someone told you to. Every rep is an investment in the player you want to become. 🙏
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">Built for Mateo · Age 14 · Left-footed · Smart player · The best is ahead</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const idx = ['schedule','dayA','dayB','dayC','tips'].indexOf(name);
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+}
+function toggleEx(card) { card.classList.toggle('open'); }
+</script>
+</body>
+</html>
